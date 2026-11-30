@@ -5,6 +5,9 @@ using namespace std;
 struct Player {
   int playerRow;
   int playerCol;
+  int xp; 
+  int level;
+  int xpToNext;
 };
 
 struct Map {
@@ -23,7 +26,7 @@ int main() {
   int room1[map.rows][map.cols] = {
     {3, 2, 2, 2, 2, 2, 2, 2, 2, 4},
     {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 4}, // 6 = coin
     {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
     {3, 0, 0, 0, 5, 5, 0, 0, 0, 4},
     {3, 0, 0, 0, 5, 5, 0, 0, 0, 4},
@@ -68,16 +71,23 @@ int main() {
       } else if (isKeyDown("ArrowDown")) {
         map.newRow += 1;
       }
-        
-      bool withinMap = map.newRow >= 0 && map.newRow < map.rows && map.newCol >= 0 && 
-      map.newCol < map.cols && room[map.currentRoom][map.newRow][map.newCol] == 0 || 
-      room[map.currentRoom][map.newRow][map.newCol] == 9 || room[map.currentRoom][map.newRow][map.newCol] == 10;
-      
-      if (withinMap) {
+       int tile = -1;
+      bool inBounds = map.newRow >= 0 && map.newRow < map.rows &&
+                      map.newCol >= 0 && map.newCol < map.cols;
+      if (inBounds) {
+        tile = room[map.currentRoom][map.newRow][map.newCol];
+      }
+      bool walkable = inBounds && (tile == 0 || tile == 6 || tile == 9 || tile == 10);
+
+      if (walkable) {
+        if (tile == 6) {
+          player = gainXp(player, 5);
+          room[map.currentRoom][map.newRow][map.newCol] = 0; // remove treasure
+        }
         map = changeRoom(map, room);
         player.playerRow = map.newRow;
         player.playerCol = map.newCol;
-      }
+      }  
     }
     keyHeld = keyDown;
     
@@ -92,6 +102,7 @@ void drawMap(Player player, Map map, int room[][10][10]) {
   drawRect(0, 0, getScreenWidth(), getScreenHeight(), "#25121b");  
   drawGrid(map.rows, map.cols, map.tileSize, room[map.currentRoom]);
   drawPlayer(player, map.rows, map.cols, map.tileSize);
+  drawXpBar(player);
 }
 
 Map changeRoom(Map map, int room[][10][10]) {
@@ -129,7 +140,11 @@ void drawGrid(int rows, int cols, double tileSize, int dungeon[][10]) {
         drawImage("https://www.iwanttomakean.app/media/jhfisher/Dungeon_Tileset.png", x - tileSize / 4, y, tileSize / 2, tileSize);
       } else if (dungeon[row][col] == 5) {
         drawRect(x, y, tileSize, tileSize, "", "", 2);
-      } else if (dungeon[row][col] == 9) {
+      } else if (dungeon[row][col] == 6) {
+        // treasure: floor tile with a gold coin on top
+        drawRect(x, y, tileSize, tileSize, "#3d253b", "#362030", 2);
+        drawOval(x, y, tileSize * 0.3, tileSize * 0.3, "gold", "black");
+      { else if (dungeon[row][col] == 9) {
         drawImage("https://www.iwanttomakean.app/media/jhfisher/Dungeon_Tileset_Door.png", x - tileSize / 4.25, y, tileSize / 1.75, tileSize);
       } else if (dungeon[row][col] == 10) {
         drawImage("https://www.iwanttomakean.app/media/jhfisher/Dungeon_Tileset_Door.png", x + tileSize / 4.25, y, tileSize / 1.75, tileSize);
@@ -138,7 +153,7 @@ void drawGrid(int rows, int cols, double tileSize, int dungeon[][10]) {
       }
     }
   }
-}
+
 
 void drawPlayer(Player player, int rows, int cols, double tileSize) {
   double startX = -(cols - 1) * tileSize / 2;
@@ -148,4 +163,37 @@ void drawPlayer(Player player, int rows, int cols, double tileSize) {
   double playerY = startY - player.playerRow * tileSize;
 
   drawOval(playerX, playerY, tileSize * 0.6, tileSize * 0.6, "royalblue", "black");
+}
+
+void drawXpBar(Player player) {
+  double barW = 300;
+  double barH = 14;
+  double y = -getScreenHeight() / 2 + 20;
+  double left = -barW / 2;
+
+  drawRect(0, y, barW, barH, "#1a0d14", "white", 2); // background
+  double fillW = barW * player.xp / player.xpToNext;
+  if (fillW > 0) {
+    drawRect(left + fillW / 2, y, fillW, barH, "limegreen"); // fill
+  }
+  drawText(player.xp, -20, y, 11, "serif", "white");
+  drawText("/", 0, y, 11, "serif", "white");
+  drawText(player.xpToNext, 20, y, 11, "serif", "white");
+}
+
+void drawLevel(Player player) {
+  double labelY = -getScreenHeight() / 2 + 42;
+  drawText("Lvl", -14, labelY, 18, "serif", "white");
+  drawText(player.level, 14, labelY, 18, "serif", "white");
+}
+
+
+Player gainXp(Player player, int amount) {
+  player.xp += amount;
+  while (player.xp >= player.xpToNext) {
+    player.xp -= player.xpToNext;
+    player.level += 1;
+    player.xpToNext = player.xpToNext * 3 / 2;
+  }
+  return player;
 }
