@@ -101,8 +101,7 @@ void startScreen() {
     double mouseX = getPointerX();
     double mouseY = getPointerY();
 
-    bool hovering = mouseX >= -100 && mouseX <= 100 &&
-                    mouseY >= -80 && mouseY <= -20;
+    bool hovering = mouseX >= -100 && mouseX <= 100 && mouseY <= 35 && mouseY >= -85;
 
     // Background
     drawImage("https://www.iwanttomakean.app/media/jhfisher/startscreenbg.png", 0, 0, getScreenWidth(), getScreenHeight());
@@ -447,8 +446,9 @@ int fightEnemy(Row row[10], Player player, Player enemy, int prof) {
     root.render();
   }
   
-  Label resultLabel = Label("Greater Enemy Felled!", 0, 0, 50);
-  Button resultButton = Button("Double click to return to dungeon", 300);
+  Label resultLabel = Label("Greater Enemy Felled!", 0, 0, 50, "cursive", "gold");
+  Button resultButton = Button("Double click to return to dungeon", 300, 0, "#3d253b");
+  resultButton.hoverShade = 0.2;
   
   if (player.health <= 0) {
     resultLabel.setText("You Died!");
@@ -456,7 +456,11 @@ int fightEnemy(Row row[10], Player player, Player enemy, int prof) {
   }
 
   while (!resultButton.isClicked()) {
-    drawRect(0, 0, getScreenWidth(), getScreenHeight(), "#25121b");
+    if (player.health <= 0) {
+      drawImage("https://www.iwanttomakean.app/media/jhfisher/deathscreen.png", 0, 0, getScreenWidth(), getScreenHeight());
+    } else {
+      drawImage("https://www.iwanttomakean.app/media/jhfisher/basicwin.png", 0, 0, getScreenWidth(), getScreenHeight());
+    }
     swapBuffers(0);
     root.add(resultLabel);
     root.add(resultButton);
@@ -469,7 +473,7 @@ int fightEnemy(Row row[10], Player player, Player enemy, int prof) {
 int basicAttackMin(double prof) {
   int output = 0;
   if (prof == 1) {
-    output = 6;
+    output = 3;
   }
   if (prof == 2) {
     output = 2;
@@ -480,7 +484,7 @@ int basicAttackMin(double prof) {
   return output;
 }
 int basicAttackMax(double prof) {
-  return 9;
+  return 6;
 }
 int basicAttack(double prof) {
   int minimum = basicAttackMin(prof);
