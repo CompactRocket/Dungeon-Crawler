@@ -119,8 +119,8 @@ bool gameStarted = false;
     drawCloud(getScreenWidth() / 3, getScreenHeight() / 3.5, 8);
            
     // Pixel art campfire
-    drawFire(-180, -getScreenHeight() / 2 + 12, 14);
-    drawFire(180, -getScreenHeight() / 2 + 12, 14);
+    drawFire(-200, -getScreenHeight() / 2 + 12, 14);
+    drawFire(200, -getScreenHeight() / 2 + 12, 14);
    
     // Title
     drawText("Dungeon Slayer", 0, 75, 45, "cursive", "gold", "");
@@ -153,8 +153,9 @@ struct Player {
   int xp;
   int level;
   int xpToNext;
-  int strenght;
+  int strength;
   int statpoints;
+  int magic;
 };
 struct Map {
   int numberOfRooms;
@@ -169,48 +170,63 @@ struct Map {
 int main() {
   startScreen();
   
-  Map map = {3, 10, 10, 50, 0, 0, 0};
+  Map map = {3, 15, 15, 40, 0, 0, 0};
   int room1[map.rows][map.cols] = {
-    {3, 2, 2, 2, 2, 2, 2, 2, 2, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 6, 6, 6, 4},   // 6 = coin
-    {3, 0, 0, 0, 5, 5, 0, 0, 0, 4},
-    {3, 0, 0, 5, 5, 5, 5, 0, 0, 4},
-    {3, 0, 0, 5, 5, 5, 5, 0, 0, 4},
-    {3, 0, 0, 0, 5, 5, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 9},
-    {3, 1, 1, 1, 1, 1, 1, 1, 1, 4}
+    {3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 6, 6, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 5, 5, 5, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 5, 5, 5, 5, 5, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 5, 5, 5, 5, 5, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 5, 5, 5, 5, 5, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 5, 5, 5, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4}
   };
   int room2[map.rows][map.cols] = {
-    {3, 2, 2, 2, 2, 2, 2, 5, 5, 5},
-    {3, 0, 0, 0, 0, 0, 0, 0, 5, 5},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 5},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 2, 2, 2, 2, 0, 0, 0, 4},
-    {3, 0, 4, 5, 5, 3, 0, 0, 0, 4},
-    {3, 0, 4, 5, 5, 3, 0, 0, 0, 4},
-    {10, 0, 4, 5, 5, 3, 0, 0, 0, 9},
-    {3, 1, 4, 5, 5, 3, 1, 1, 1, 4}
+    {3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 5, 5},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 4},
+    {3, 0, 4, 5, 5, 5, 5, 5, 3, 0, 0, 0, 0, 0, 4},
+    {3, 0, 4, 5, 5, 5, 5, 5, 3, 0, 0, 0, 0, 0, 4},
+    {3, 0, 4, 5, 5, 5, 5, 5, 3, 0, 0, 0, 0, 0, 4},
+    {3, 0, 4, 5, 5, 5, 5, 5, 3, 0, 0, 0, 0, 0, 4},
+    {10, 0, 4, 5, 5, 5, 5, 5, 3, 0, 0, 0, 0, 0, 9},
+    {3, 0, 4, 5, 5, 5, 5, 5, 3, 0, 0, 0, 0, 0, 4},
+    {3, 1, 4, 5, 5, 5, 5, 5, 3, 1, 1, 1, 1, 1, 4}
   };
   int room3[map.rows][map.cols] = {
-    {3, 2, 2, 2, 2, 2, 2, 2, 2, 4},
-    {10, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 2, 2, 2, 0, 0, 0, 0, 4},
-    {3, 0, 4, 5, 3, 0, 0, 0, 0, 4},
-    {3, 0, 4, 5, 3, 0, 0, 0, 0, 4},
-    {3, 0, 4, 5, 3, 0, 0, 0, 0, 4},
-    {3, 1, 4, 5, 3, 1, 1, 1, 1, 4}
+    {3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4},
+    {10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 4, 5, 5, 5, 3, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 4, 5, 5, 5, 3, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 4, 5, 5, 5, 3, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 4, 5, 5, 5, 3, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 4, 5, 5, 5, 3, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 4, 5, 5, 5, 3, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 1, 4, 5, 5, 5, 3, 1, 1, 1, 1, 1, 1, 1, 4}
   };
-  int room[map.numberOfRooms][10][10] = {room1, room2, room3};
+  int room[map.numberOfRooms][15][15] = {room1, room2, room3};
   
   Row row[10];
-  Player player = {1, 1, 15, 0, 1, 10, 0, 0};
-  Player enemy = {8, 8, 30, 0, 1, 10, 0, 0};
+  Player player = {1, 1, 15, 0, 1, 10, 0, 0, 0};
+  Player enemy = {13, 13, 30, 0, 1, 10, 0, 0, 0};
   
   bool keyHeld = false;
   bool exploring = true;
@@ -264,12 +280,14 @@ int main() {
       player.health = fightEnemy(row, player, enemy, 1);
       if (player.health > 0) {
         enemy.health = 0;
+        player.statpoints += 1;
+        player = chooseStat(row, player);
       } else {
         exploring = false;
       }
     }
     
-    if (exploring) {  
+    if (exploring) {
       drawMap(player, enemy, map, room);
       swapBuffers();
     }
@@ -277,7 +295,7 @@ int main() {
   return 0;
 }
 
-void drawGrid(int rows, int cols, double tileSize, int dungeon[][10]) {
+void drawGrid(int rows, int cols, double tileSize, int dungeon[][15]) {
   double startX = -(cols - 1) * tileSize / 2;
   double startY = (rows - 1) * tileSize / 2;
 
@@ -310,9 +328,12 @@ void drawGrid(int rows, int cols, double tileSize, int dungeon[][10]) {
     }
   }
 }
-void drawMap(Player player, Player enemy, Map map, int room[][10][10]) {
-  drawRect(0, 0, getScreenWidth(), getScreenHeight(), "#25121b");  
+void drawMap(Player player, Player enemy, Map map, int room[][15][15]) {
+  drawImage("https://res.cloudinary.com/dol86wsz1/image/upload/c_limit,w_1600,f_auto,q_auto:good/v1782862520/summer_art/img-1782862520390-0.jpg", 0, 0, getScreenWidth(), getScreenHeight(), 1);  
+  drawRect(0, 0, getScreenWidth(), getScreenHeight(), "#25121b", "", 1, 0, 0.95); 
+  drawImage("https://www.iwanttomakean.app/media/jhfisher/fog_mirElq2.png", 0, 0, getScreenWidth(), getScreenHeight(), 0.25);
   drawGrid(map.rows, map.cols, map.tileSize, room[map.currentRoom]);
+  
   drawPlayer(player, map.rows, map.cols, map.tileSize);
   if (enemy.health > 0) {
     summonEnemy(enemy, map.rows, map.cols, map.tileSize);
@@ -337,13 +358,14 @@ void drawPlayer(Player player, int rows, int cols, double tileSize) {
 
   drawOval(playerX, playerY, tileSize * 0.6, tileSize * 0.6, "royalblue", "black");
 }
+
 void drawXpBar(Player player) {
-  double barW = 300;
-  double barH = 14;
-  double y = -getScreenHeight() / 2 + 20;
+  double barW = 350;
+  double barH = 25;
+  double y = -getScreenHeight() / 2 + 30;
   double left = -barW / 2;
 
-  drawRect(0, y, barW, barH, "#1a0d14", "white", 2); // background
+  drawRect(0, y, barW, barH, "", "white", 2); // background
   double fillW = barW * player.xp / player.xpToNext;
   if (fillW > 0) {
     drawRect(left + fillW / 2, y, fillW, barH, "limegreen"); // fill
@@ -367,126 +389,240 @@ Player gainXp(Player player, int amount) {
   }
   return player;
 }
-Player chooseStat(Row row[10], Player player) {
-  Button healthButton = Button("+5 Health", 200);
-  Button strengthButton = Button("+1 Strength", 200);
 
-  Label titleLabel = Label("Level Up! Pick a stat", 0, 0, 35);
-  Label pointsLabel = Label("Points left: ", 0, 0, 25);
-  Label points = Label("", 0, 0, 25);
-  Label healthLabel = Label("Health: ", 0, 0, 25);
-  Label health = Label("", 0, 0, 25);
-  Label strengthLabel = Label("Strength: ", 0, 0, 25);
-  Label strength = Label("", 0, 0, 25);
+void drawStatusPanel() {
+  double screenWidth = getScreenWidth();
+  double screenHeight = getScreenHeight();
+  double width = 512;
+  if (screenWidth < 536) {
+    width = screenWidth - 24;
+  }
+  double height = 384;
+  if (screenHeight < 408) {
+    height = screenHeight - 24;
+  }
+  double cornerX = width / 2 - 8;
+  double cornerY = height / 2 - 8;
+
+  drawRect(0, 0, screenWidth, screenHeight, "#25121b");
+  drawImage("https://www.iwanttomakean.app/media/jhfisher/fog_mirElq2.png", 0, 0, screenWidth, screenHeight, 0.25);
+  drawRect(6, -6, width, height, "#180d16");
+  drawRect(0, 0, width, height, "#25121b", "gold", 2);
+  drawRect(0, 0, width - 16, height - 16, "#362030", "#79583c", 2);
+  drawRect(0, 0, width - 28, height - 28, "#25121b");
+
+  for (int side = -1; side <= 1; side += 2) {
+    for (int end = -1; end <= 1; end += 2) {
+      drawRect(side * cornerX, end * cornerY, 12, 12, "gold");
+      drawRect(side * (cornerX + 2), end * (cornerY + 2), 4, 4, "#25121b");
+    }
+  }
+}
+Player chooseStat(Row row[10], Player player) {
+  Button healthButton = Button("+5", 0, 0, "", "gold", 1, 0, 1, 0, 0.4);
+  Button strengthButton = Button("+1", 0, 0, "", "gold", 1, 0, 1, 0, 0.4);
+  Button magicButton = Button("+1", 0, 0, "", "gold", 1, 0, 1, 0, 0.4);
+
+  Label title = Label("LEVEL UP!", 0, 0, 36, "monospace", "gold");
+  Label pointsLabel = Label("POINTS LEFT:", 0, 0, 18, "monospace", "gold");
+  Label points = Label("", 0, 0, 18, "monospace", "gold");
+  Label healthLabel = Label("HEALTH:", 0, 0, 20, "monospace");
+  Label health = Label("", 0, 0, 20, "monospace");
+  Label strengthLabel = Label("STRENGTH:", 0, 0, 20, "monospace");
+  Label strength = Label("", 0, 0, 20, "monospace");
+  Label magicLabel = Label("MAGIC:", 0, 0, 20, "monospace");
+  Label magic = Label("", 0, 0, 20, "monospace");
 
   while (player.statpoints > 0) {
     if (healthButton.isClicked()) {
       player.health += 5;
       player.statpoints -= 1;
     } else if (strengthButton.isClicked()) {
-      player.strenght += 1;
+      player.strength += 1;
       player.statpoints -= 1;
+    } else if (magicButton.isClicked()) {
+      player.magic += 1;
+      player.statpoints -= 1;
+    } else {
+      points.setText(player.statpoints);
+      health.setText(player.health);
+      strength.setText(player.strength);
+      magic.setText(player.magic);
+
+      row[1].add(title);
+      row[2].gap = 5;
+      row[2].add(pointsLabel);
+      row[2].add(points);
+      row[3].gap = 5;
+      row[3].add(healthLabel);
+      row[3].add(health);
+      row[3].add(healthButton);
+      row[4].gap = 5;
+      row[4].add(strengthLabel);
+      row[4].add(strength);
+      row[4].add(strengthButton);
+      row[5].gap = 5;
+      row[5].add(magicLabel);
+      row[5].add(magic);
+      row[5].add(magicButton);
+      for (int i = 0; i < 6; i += 1) {
+        root.add(row[i]);
+      }
+      drawStatusPanel();
+      swapBuffers(0);
+      root.render();
     }
-
-    points.setText(player.statpoints);
-    health.setText(player.health);
-    strength.setText(player.strenght);
-
-    row[0].add(titleLabel);
-    row[1].add(pointsLabel);
-    row[1].add(points);
-    row[2].add(healthLabel);
-    row[2].add(health);
-    row[3].add(strengthLabel);
-    row[3].add(strength);
-    row[4].add(healthButton);
-    row[5].add(strengthButton);
-
-    root.add(row[0]);
-    root.add(row[1]);
-    root.add(row[2]);
-    root.add(row[3]);
-    root.add(row[4]);
-    root.add(row[5]);
-    drawRect(0, 0, getScreenWidth(), getScreenHeight(), "#25121b");
-    swapBuffers(0);
-    root.render();
   }
-
+  
   root.render(0);
   return player;
 }
 
-Player moveEnemy(Player enemy, Player player, int room[][10]) {
-  //Pathfinding using breadth-first search (BFS)
-  int distance[10][10];
+// Player moveEnemy(Player enemy, Player player, int room[][15]) {
+//   //Pathfinding using breadth-first search (BFS)
+//   int distance[15][15];
 
-  for (int row = 0; row < 10; row += 1) {
-    for (int col = 0; col < 10; col += 1) {
-      distance[row][col] = -1; //means hasnt checked this tile yet
+//   for (int row = 0; row < 15; row += 1) {
+//     for (int col = 0; col < 15; col += 1) {
+//       distance[row][col] = -1; //means hasnt checked this tile yet
+//     }
+//   }
+//   distance[player.playerRow][player.playerCol] = 0;
+
+//   int rowOffset[4] = {-1, 1, 0, 0};
+//   int colOffset[4] = {0, 0, -1, 1}; //cordinate modifers to check neighbors
+
+//   bool foundEnemy = enemy.playerRow == player.playerRow && enemy.playerCol == player.playerCol;
+//   bool reachedNewTile = true;
+//   int steps = 0;
+
+//   while (!foundEnemy && reachedNewTile) {
+//     reachedNewTile = false;
+
+//     for (int row = 0; row < 15 && !foundEnemy; row += 1) {
+//       for (int col = 0; col < 15 && !foundEnemy; col += 1) {
+//         if (distance[row][col] == steps) {
+//           for (int direction = 0; direction < 4 && !foundEnemy; direction += 1) {
+//             int nextRow = row + rowOffset[direction];
+//             int nextCol = col + colOffset[direction];
+
+//             if (nextRow >= 0 && nextRow < 15 && nextCol >= 0 && nextCol < 15) {
+//               int tile = room[nextRow][nextCol];
+
+//               if (distance[nextRow][nextCol] == -1 &&
+//                   (tile == 0 || tile == 9 || tile == 10)) {
+//                 distance[nextRow][nextCol] = steps + 1;
+//                 reachedNewTile = true;
+
+//                 if (nextRow == enemy.playerRow && nextCol == enemy.playerCol) {
+//                   enemy.playerRow = row;
+//                   enemy.playerCol = col;
+//                   foundEnemy = true;
+//                 }
+//               }
+//             }
+//           }
+//         }
+//       }
+//     }
+//     steps += 1;
+//   }
+//   return enemy;
+// }
+Player moveEnemy(Player enemy, Player player, int room[][15]) {
+  // Check each reachable tile once, starting from the player.
+  bool visited[15][15];
+  for (int row = 0; row < 15; row += 1) {
+    for (int col = 0; col < 15; col += 1) {
+      visited[row][col] = false;
     }
   }
-  distance[player.playerRow][player.playerCol] = 0;
+  int queuedRows[225];
+  int queuedCols[225];
+  int nextTile = 0;
+  int queuedTiles = 1;
+  queuedRows[0] = player.playerRow;
+  queuedCols[0] = player.playerCol;
+  visited[player.playerRow][player.playerCol] = true;
 
   int rowOffset[4] = {-1, 1, 0, 0};
-  int colOffset[4] = {0, 0, -1, 1}; //cordinate modifers to check neighbors
-
+  int colOffset[4] = {0, 0, -1, 1};
   bool foundEnemy = enemy.playerRow == player.playerRow && enemy.playerCol == player.playerCol;
-  bool reachedNewTile = true;
-  int steps = 0;
 
-  while (!foundEnemy && reachedNewTile) {
-    reachedNewTile = false;
+  while (nextTile < queuedTiles && !foundEnemy) {
+    int row = queuedRows[nextTile];
+    int col = queuedCols[nextTile];
+    nextTile += 1;
 
-    for (int row = 0; row < 10 && !foundEnemy; row += 1) {
-      for (int col = 0; col < 10 && !foundEnemy; col += 1) {
-        if (distance[row][col] == steps) {
-          for (int direction = 0; direction < 4 && !foundEnemy; direction += 1) {
-            int nextRow = row + rowOffset[direction];
-            int nextCol = col + colOffset[direction];
+    for (int direction = 0; direction < 4 && !foundEnemy; direction += 1) {
+      int nextRow = row + rowOffset[direction];
+      int nextCol = col + colOffset[direction];
 
-            if (nextRow >= 0 && nextRow < 10 && nextCol >= 0 && nextCol < 10) {
-              int tile = room[nextRow][nextCol];
+      if (nextRow >= 0 && nextRow < 15 && nextCol >= 0 && nextCol < 15) {
+        int tile = room[nextRow][nextCol];
+        if (!visited[nextRow][nextCol] && (tile == 0 || tile == 9 || tile == 10)) {
+          visited[nextRow][nextCol] = true;
+          queuedRows[queuedTiles] = nextRow;
+          queuedCols[queuedTiles] = nextCol;
+          queuedTiles += 1;
 
-              if (distance[nextRow][nextCol] == -1 &&
-                  (tile == 0 || tile == 9 || tile == 10)) {
-                distance[nextRow][nextCol] = steps + 1;
-                reachedNewTile = true;
-
-                if (nextRow == enemy.playerRow && nextCol == enemy.playerCol) {
-                  enemy.playerRow = row;
-                  enemy.playerCol = col;
-                  foundEnemy = true;
-                }
-              }
-            }
+          if (nextRow == enemy.playerRow && nextCol == enemy.playerCol) {
+            enemy.playerRow = row;
+            enemy.playerCol = col;
+            foundEnemy = true;
           }
         }
       }
     }
-    steps += 1;
   }
   return enemy;
 }
-Map changeRoom(Row row[10], Map map, int room[][10][10]) {
+// Map changeRoom(Row row[10], Map map, int room[][15][15]) {
+//   int tile = room[map.currentRoom][map.newRow][map.newCol];
+
+//   if (tile == 9 && map.currentRoom < map.numberOfRooms - 1) {
+//     map.currentRoom += 1;
+//     int i = 0;
+//     while (room[map.currentRoom][i][0] != 10) {
+//       i += 1;
+//     }
+//     map.newRow = i;
+//     map.newCol = 1;
+//   } else if (tile == 10 && map.currentRoom > 0) {
+//     map.currentRoom -= 1;
+//     int i = 0;
+//     while (room[map.currentRoom][i][9] != 9) {
+//       i += 1;
+//     }
+//     map.newRow = i;
+//     map.newCol = 8;
+//   }
+//   return map;
+// }
+Map changeRoom(Row row[10], Map map, int room[][15][15]) {
   int tile = room[map.currentRoom][map.newRow][map.newCol];
+  int lastCol = map.cols - 1;
 
   if (tile == 9 && map.currentRoom < map.numberOfRooms - 1) {
-    map.currentRoom += 1;
     int i = 0;
-    while (room[map.currentRoom][i][0] != 10) {
+    while (i < map.rows && room[map.currentRoom + 1][i][0] != 10) {
       i += 1;
     }
-    map.newRow = i;
-    map.newCol = 1;
+    if (i < map.rows) {
+      map.currentRoom += 1;
+      map.newRow = i;
+      map.newCol = 1;
+    }
   } else if (tile == 10 && map.currentRoom > 0) {
-    map.currentRoom -= 1;
     int i = 0;
-    while (room[map.currentRoom][i][9] != 9) {
+    while (i < map.rows && room[map.currentRoom - 1][i][lastCol] != 9) {
       i += 1;
     }
-    map.newRow = i;
-    map.newCol = 8;
+    if (i < map.rows) {
+      map.currentRoom -= 1;
+      map.newRow = i;
+      map.newCol = lastCol - 1;
+    }
   }
   return map;
 }
@@ -510,11 +646,11 @@ int fightEnemy(Row row[10], Player player, Player enemy, int prof) {
     bool playerActed = true;
 
     if (attackButton.isClicked()) {
-      enemy.health -= basicAttack(prof);
+      enemy.health -= basicAttack(prof) + player.strength;
     } else if (heavyButton.isClicked()) {
-      enemy.health -= heavyAttack(prof);
+      enemy.health -= heavyAttack(prof) + player.strength;
     } else if (healButton.isClicked()) {
-      player.health += healPlayer(prof);
+      player.health += healPlayer(prof) + player.magic;
     } else {
       playerActed = false;
     }
@@ -552,8 +688,8 @@ int fightEnemy(Row row[10], Player player, Player enemy, int prof) {
     root.render();
   }
   
-  Label resultLabel = Label("Greater Enemy Felled!", 0, 0, 50, "cursive", "gold");
-  Button resultButton = Button("Double click to return to dungeon", 300, 0, "#3d253b");
+  Label resultLabel = Label("Enemy Felled!", 0, 0, 50, "cursive", "gold");
+  Button resultButton = Button("Click to level up!", 300, 0, "#3d253b");
   resultButton.hoverShade = 0.2;
   
   if (player.health <= 0) {
