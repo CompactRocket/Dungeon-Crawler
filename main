@@ -105,39 +105,38 @@ void startScreen() {
                     mouseY >= -80 && mouseY <= -20;
 
     // Background
-    drawRect(0, 0, getScreenWidth(), getScreenHeight(), "#25121b");
+    drawImage("https://www.iwanttomakean.app/media/jhfisher/startscreenbg.png", 0, 0, getScreenWidth(), getScreenHeight());
 
     // Pixel moon
-    drawMoon(-getScreenWidth() / 2.75, getScreenHeight() / 2.75, 10);
+    drawMoon(-getScreenWidth() / 2.75, getScreenHeight() / 2.5, 10);
    
     // Second large cloud
-    drawCloud(-getScreenWidth() / 2 + 200, getScreenHeight() / 2 - 65, 10);
+    drawCloud(-getScreenWidth() / 7, getScreenHeight() / 4, 10);
            
     // Large cloud to the right of the moon
-    drawCloud(-getScreenWidth() / 2 + 400, getScreenHeight() / 2 - 45, 9);
+    drawCloud(getScreenWidth() / 7, getScreenHeight() / 2 - 45, 9);
 
      // Second large cloud
-    drawCloud(-getScreenWidth() / 2 + 600, getScreenHeight() / 2 - 65, 8);
+    drawCloud(getScreenWidth() / 3, getScreenHeight() / 3.5, 8);
            
     // Pixel art campfire
     drawFire(-180, -getScreenHeight() / 2 + 12, 14);
     drawFire(180, -getScreenHeight() / 2 + 12, 14);
    
     // Title
-    drawText("Dungeon Slayer", 0, 100, 45, "cursive", "gold", "");
+    drawText("Dungeon Slayer", 0, 75, 45, "cursive", "gold", "");
 
     // Start button
     if (hovering) {
-      drawRect(0, -50, 200, 60, "#68405e", "gold", 3);
+      drawRect(0, -25, 200, 60, "#68405e", "gold", 3);
     } else {
-      drawRect(0, -50, 200, 60, "#3d253b", "gold", 3);
+      drawRect(0, -25, 200, 60, "#3d253b", "gold", 3);
     }
 
-    drawText("START", 0, -50, 28, "cursive", "white", "");
+    drawText("START", 0, -25, 28, "cursive", "white", "");
 
     // Instructions
-    drawText("Use arrow keys to move", 0, -130, 18,
-             "cursive", "white", "");
+    drawText("Use arrow keys to move", 0, -100, 18, "cursive", "white", "");
 
     // Detect button click
     if (hovering && isPointerDown("Left")) {
@@ -165,30 +164,31 @@ struct Map {
 
 int main() {
   startScreen();
+  
   Map map = {3, 10, 10, 50, 0, 0, 0};
   int room1[map.rows][map.cols] = {
     {3, 2, 2, 2, 2, 2, 2, 2, 2, 4},
     {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
     {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
     {3, 0, 0, 0, 5, 5, 0, 0, 0, 4},
+    {3, 0, 0, 5, 5, 5, 5, 0, 0, 4},
+    {3, 0, 0, 5, 5, 5, 5, 0, 0, 4},
     {3, 0, 0, 0, 5, 5, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
     {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
     {3, 0, 0, 0, 0, 0, 0, 0, 0, 9},
     {3, 1, 1, 1, 1, 1, 1, 1, 1, 4}
   };
   int room2[map.rows][map.cols] = {
-    {3, 2, 2, 2, 2, 2, 2, 2, 2, 4},
+    {3, 2, 2, 2, 2, 2, 2, 5, 5, 5},
+    {3, 0, 0, 0, 0, 0, 0, 0, 5, 5},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 5},
     {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
     {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 2, 2, 2, 0, 0, 0, 0, 4},
-    {3, 0, 4, 5, 3, 0, 0, 0, 0, 4},
-    {3, 0, 4, 5, 3, 0, 0, 0, 0, 4},
-    {10, 0, 4, 5, 3, 0, 0, 0, 0, 9},
-    {3, 1, 4, 5, 3, 1, 1, 1, 1, 4}
+    {3, 0, 2, 2, 2, 2, 0, 0, 0, 4},
+    {3, 0, 4, 5, 5, 3, 0, 0, 0, 4},
+    {3, 0, 4, 5, 5, 3, 0, 0, 0, 4},
+    {10, 0, 4, 5, 5, 3, 0, 0, 0, 9},
+    {3, 1, 4, 5, 5, 3, 1, 1, 1, 4}
   };
   int room3[map.rows][map.cols] = {
     {3, 2, 2, 2, 2, 2, 2, 2, 2, 4},
