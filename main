@@ -227,7 +227,11 @@ int main() {
   
   Row row[10];
   Player player = {1, 1, 15, 0, 1, 10, 0, 0, 0, 0};
-  Player enemy = {13, 13, 30, 0, 1, 10, 0, 0, 0, 0};
+  Player enemies[3] = {
+    {13, 13, 30, 0, 1, 10, 0, 0, 0, 0}, // Floor 1
+    {5, 12, 30, 0, 1, 10, 0, 0, 0, 0},  // Floor 2
+    {10, 11, 30, 0, 1, 10, 0, 0, 0, 0}  // Floor 3
+  };
   
   bool keyHeld = false;
   bool exploring = true;
@@ -273,18 +277,21 @@ int main() {
         map = changeRoom(row, map, room);
         player.playerRow = map.newRow;
         player.playerCol = map.newCol;
+        Player enemy = enemies[map.currentRoom];
         if (enemy.health > 0) {
-          enemy = moveEnemy(enemy, player, room[map.currentRoom]);
+          enemies[map.currentRoom] = moveEnemy(enemy, player, room[map.currentRoom]);
         }
       }
     }
     
     keyHeld = keyDown;
     
+    Player enemy = enemies[map.currentRoom];
     if (enemy.health > 0 && player.playerRow == enemy.playerRow && player.playerCol == enemy.playerCol) {
       player.health = fightEnemy(row, player, enemy, 1);
       if (player.health > 0) {
         enemy.health = 0;
+        enemies[map.currentRoom] = enemy;
         player.statpoints += 1;
         player = chooseStat(row, player);
       } else {
@@ -523,7 +530,7 @@ Player moveEnemy(Player enemy, Player player, int room[][15]) {
 
       if (nextRow >= 0 && nextRow < 15 && nextCol >= 0 && nextCol < 15) {
         int tile = room[nextRow][nextCol];
-        if (!visited[nextRow][nextCol] && (tile == 0 || tile == 9 || tile == 10)) {
+        if (!visited[nextRow][nextCol] && (tile == 0 || tile == 6 || tile == 9 || tile == 10)) {
           visited[nextRow][nextCol] = true;
           queuedRows[queuedTiles] = nextRow;
           queuedCols[queuedTiles] = nextCol;
