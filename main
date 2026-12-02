@@ -514,7 +514,7 @@ void drawGrid(int rows, int cols, double tileSize, int dungeon[][15]) {
       } else if (dungeon[row][col] == 6) {
         // coin: floor tile with a gold coin on top
         drawRect(x, y, tileSize, tileSize, "#3d253b", "#362030", 2);
-        drawOval(x, y, tileSize * 0.3, tileSize * 0.3, "gold", "black");
+        drawImage("https://www.iwanttomakean.app/media/jhfisher/coin.png", x, y, tileSize * 0.6, tileSize * 0.6);
       } else if (dungeon[row][col] == 9) {
         drawImage("https://www.iwanttomakean.app/media/jhfisher/Dungeon_Tileset_Door.png", x - tileSize / 4.25, y, tileSize / 1.75, tileSize);
       } else if (dungeon[row][col] == 10) {
