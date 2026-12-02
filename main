@@ -145,6 +145,7 @@ bool gameStarted = false;
     swapBuffers();
   }
 }
+
 void drawStoryTower(double x, double base, double p, int towerHeight) {
   double top = base + towerHeight * p;
 
@@ -184,7 +185,6 @@ if (row % 2 == 0) {
   drawRect(x + 2 * p, top + 7 * p, 4 * p, p, "#64293b", "");
   drawRect(x + 5 * p, top + 8 * p, 2 * p, p, "#a14b55", "");
 }
-
 void drawMedievalBackground() {
   double w = getScreenWidth();
   double h = getScreenHeight();
@@ -267,7 +267,6 @@ void drawMedievalBackground() {
     drawFire(x, y + p, p * 0.65);
   }
 }
-
 void storyScreen() {
   bool continueGame = false;
   bool mouseWasDown = true;
@@ -354,7 +353,7 @@ struct Map {
 
 int main() {
   // startScreen();
-storyScreen();
+  // storyScreen();
   
   Map map = {3, 15, 15, 40, 0, 0, 0};
   int room1[map.rows][map.cols] = {
@@ -413,9 +412,9 @@ storyScreen();
   Row row[10];
   Player player = {1, 1, 15, 0, 1, 10, 0, 0, 0, 0};
   Player enemies[3] = {
-    {13, 13, 30, 0, 1, 10, 0, 0, 0, 0}, // Floor 1
-    {5, 12, 30, 0, 1, 10, 0, 0, 0, 0},  // Floor 2
-    {10, 11, 30, 0, 1, 10, 0, 0, 0, 0}  // Floor 3
+    {13, 13, 30, 0, 1, 10, 0, 0, 0, 0}, // Room 1
+    {5, 12, 30, 0, 1, 10, 0, 0, 0, 0},  // Room 2
+    {10, 11, 30, 0, 1, 10, 0, 0, 0, 0}  // Room 3
   };
   
   bool keyHeld = false;
@@ -527,8 +526,9 @@ void drawGrid(int rows, int cols, double tileSize, int dungeon[][15]) {
 }
 void drawMap(Player player, Player enemy, Map map, int room[][15][15]) {
   drawImage("https://res.cloudinary.com/dol86wsz1/image/upload/c_limit,w_1600,f_auto,q_auto:good/v1782862520/summer_art/img-1782862520390-0.jpg", 0, 0, getScreenWidth(), getScreenHeight(), 1);  
-  drawRect(0, 0, getScreenWidth(), getScreenHeight(), "#25121b", "", 1, 0, 0.95); 
-  drawImage("https://www.iwanttomakean.app/media/jhfisher/fog_mirElq2.png", 0, 0, getScreenWidth(), getScreenHeight(), 0.25);
+  drawRect(0, 0, getScreenWidth(), getScreenHeight(), "#25121b", "", 1, 0, 0.9); 
+  drawImage("https://www.iwanttomakean.app/media/jhfisher/fog_mirElq2.png", 0, 0, getScreenWidth(), getScreenHeight(), 0.3, 0);
+  drawImage("https://www.iwanttomakean.app/media/jhfisher/fog_mirElq2.png", 0, 0, getScreenWidth(), getScreenHeight(), 0.3, 180);
   drawGrid(map.rows, map.cols, map.tileSize, room[map.currentRoom]);
   
   drawPlayer(player, map.rows, map.cols, map.tileSize);
@@ -544,7 +544,16 @@ void summonEnemy(Player enemy, int rows, int cols, double tileSize) {
   double enemyX = startX + enemy.playerCol * tileSize;
   double enemyY = startY - enemy.playerRow * tileSize;
   
-  drawOval(enemyX, enemyY, tileSize * 0.6, tileSize * 0.6, "red", "black");
+  double spriteSize = tileSize * 0.85;
+  if (enemy.facing == 3) {
+    drawImage("https://www.iwanttomakean.app/media/jhfisher/demonWest.png", enemyX, enemyY, spriteSize / 1.2, spriteSize);
+  } else if (enemy.facing == 1) {
+    drawImage("https://www.iwanttomakean.app/media/jhfisher/demonNorth.png", enemyX, enemyY, spriteSize, spriteSize);
+  } else if (enemy.facing == 0) {
+    drawImage("https://www.iwanttomakean.app/media/jhfisher/demonSouth.png", enemyX, enemyY, spriteSize, spriteSize);
+  } else if (enemy.facing == 2) {
+    drawImage("https://www.iwanttomakean.app/media/jhfisher/demonEast.png", enemyX, enemyY, spriteSize / 1.2, spriteSize);
+  }
 }
 void drawPlayer(Player player, int rows, int cols, double tileSize) {
   double startX = -(cols - 1) * tileSize / 2;
@@ -555,11 +564,11 @@ void drawPlayer(Player player, int rows, int cols, double tileSize) {
 
   double spriteSize = tileSize * 0.85;
   if (player.facing == 1) {
-    drawImage("https://www.iwanttomakean.app/media/jhfisher/playerWest.png", playerX, playerY, spriteSize, spriteSize);
+    drawImage("https://www.iwanttomakean.app/media/jhfisher/playerWest.png", playerX, playerY, spriteSize * 1.1, spriteSize);
   } else if (player.facing == 2) {
-    drawImage("https://www.iwanttomakean.app/media/jhfisher/playerNorth.png", playerX, playerY, spriteSize, spriteSize);
+    drawImage("https://www.iwanttomakean.app/media/jhfisher/playerNorth.png", playerX, playerY, spriteSize * 1.2, spriteSize);
   } else if (player.facing == 3) {
-    drawImage("https://www.iwanttomakean.app/media/jhfisher/playerSouth.png", playerX, playerY, spriteSize, spriteSize);
+    drawImage("https://www.iwanttomakean.app/media/jhfisher/playerSouth.png", playerX, playerY, spriteSize * 1.2, spriteSize);
   } else {
     drawImage("https://www.iwanttomakean.app/media/jhfisher/playerEast.png", playerX, playerY, spriteSize, spriteSize);
   }
@@ -611,7 +620,8 @@ void drawStatusPanel() {
   double cornerY = height / 2 - 8;
 
   drawRect(0, 0, screenWidth, screenHeight, "#25121b");
-  drawImage("https://www.iwanttomakean.app/media/jhfisher/fog_mirElq2.png", 0, 0, screenWidth, screenHeight, 0.25);
+  drawImage("https://www.iwanttomakean.app/media/jhfisher/fog_mirElq2.png", 0, 0, screenWidth, screenHeight, 0.75, 0);
+  drawImage("https://www.iwanttomakean.app/media/jhfisher/fog_mirElq2.png", 0, 0, screenWidth, screenHeight, 0.75, 180);
   drawRect(6, -6, width, height, "#180d16");
   drawRect(0, 0, width, height, "#25121b", "gold", 2);
   drawRect(0, 0, width - 16, height - 16, "#362030", "#79583c", 2);
@@ -725,6 +735,7 @@ Player moveEnemy(Player enemy, Player player, int room[][15]) {
             enemy.playerRow = row;
             enemy.playerCol = col;
             foundEnemy = true;
+            enemy.facing = direction;
           }
         }
       }
@@ -760,67 +771,175 @@ Map changeRoom(Row row[10], Map map, int room[][15][15]) {
   return map;
 }
 
+void drawFightArena(double s) {
+  drawImage("https://res.cloudinary.com/dol86wsz1/image/upload/c_limit,w_1600,f_auto,q_auto:good/v1782862520/summer_art/img-1782862520390-0.jpg", 0, 0, getScreenWidth(), getScreenHeight(), 1);  
+  drawRect(0, 0, getScreenWidth(), getScreenHeight(), "#25121b", "", 1, 0, 0.975); 
+  drawImage("https://www.iwanttomakean.app/media/jhfisher/fog_mirElq2.png", 0, 0, getScreenWidth(), getScreenHeight(), 0.1, 0);
+  drawImage("https://www.iwanttomakean.app/media/jhfisher/fog_mirElq2.png", 0, 0, getScreenWidth(), getScreenHeight(), 0.1, 180);
+  drawImage("dungeon-slayer-battle-background.png", 0, 0, 640 * s, 360 * s);
+  drawRect(0, 0, 640 * s, 360 * s, "", "white");
+
+  drawOval(-130 * s, -48 * s, 126 * s / 1.5, 16 * s / 1.5, "#25121b", "");
+  drawOval(138 * s, -48 * s, 138 * s / 1.5, 16 * s / 1.5, "#25121b", "");
+  drawImage("https://www.iwanttomakean.app/media/jhfisher/playerEast.png", -130 * s, s - 7.5, 118 * s / 1.5, 122 * s / 1.5);
+  drawImage("https://www.iwanttomakean.app/media/jhfisher/demonWest.png", 136 * s, s, 113 * s / 1.5, 132 * s / 1.25);
+}
+void drawFightStatus(double s, int turnNumber, int playerHP, int enemyHP, int playerOpeningHP, int enemyOpeningHP) {
+  char healthColors[2][8] = {"#e4ad55", "#be5363"};
+  drawRect(0, 162 * s, 120 * s, 27 * s, "#3d253b", "#bc8c54", 2 * s);
+  drawText("TURN", -12 * s, 161 * s, 16 * s, "monospace", "#ffe0a4", "");
+  drawText(turnNumber, 26 * s, 161 * s, 16 * s, "monospace", "#ffe0a4");
+  // Draw the knight and demon health panels above their sprites.
+  for (int side = 0; side < 2; side += 1) {
+    double x = -148;
+    int hp = playerHP;
+    int openingHP = playerOpeningHP;
+    if (side == 1) {
+      x = 148;
+      hp = enemyHP;
+      openingHP = enemyOpeningHP;
+    }
+    drawRect(x * s, 119 * s, 192 * s, 53 * s, "#25121b", "#bc8c54", 2 * s);
+    if (side == 0) {
+      drawText("YOUR KNIGHT", x * s, 133 * s, 14 * s, "monospace", "#ffe0a4", "");
+    } else {
+      drawText("DUNGEON DEMON", x * s, 133 * s, 14 * s, "monospace", "#ffe0a4", "");
+    }
+    int visibleHP = hp;
+    if (visibleHP < 0) {
+      visibleHP = 0;
+    }
+    drawText("HP", (x - 17) * s, 117 * s, 13 * s, "monospace", "white", "");
+    drawText(visibleHP, (x + 12) * s, 117 * s, 13 * s, "monospace", "white");
+    double fill = 1.0;
+    if (visibleHP < openingHP) {
+      fill = (double) visibleHP / openingHP;
+    }
+    drawRect(x * s, 103 * s, 164 * s, 5 * s, "#553345");
+    if (fill > 0) {
+      drawRect((x - 82 + 82 * fill) * s, 103 * s, 164 * fill * s, 5 * s, healthColors[side]);
+    }
+  }
+}
+void drawBattleLog(double s, int exchange, int actionAmount, int retaliation) {
+  drawRect(0, -118 * s, 640 * s, 124 * s, "#25121b");
+  drawRect(-151 * s, -110 * s, 274 * s, 82 * s, "#332033", "#805640", 2 * s);
+  drawText("BATTLE LOG", -151 * s, -86 * s, 14 * s, "monospace", "#e4ad55", "");
+  if (exchange == 0) {
+    drawText("Choose an action.", -182 * s, -109 * s, 13 * s, "monospace", "white", "");
+  } else if (exchange == 1) {
+    drawText("HP RESTORED", -182 * s, -109 * s, 13 * s, "monospace", "white", "");
+  } else {
+    drawText("DAMAGE DEALT", -182 * s, -109 * s, 13 * s, "monospace", "white", "");
+  }
+  if (exchange != 0) {
+    drawText(actionAmount, -88 * s, -109 * s, 13 * s, "monospace", "white");
+  }
+  if (retaliation > 0) {
+    drawText("ENEMY HIT", -182 * s, -130 * s, 13 * s, "monospace", "#e4a7ae", "");
+    drawText(retaliation, -88 * s, -130 * s, 13 * s, "monospace", "#e4a7ae");
+  }
+}
+void drawFightCommands(double s, int hovered) {
+  char commandColors[2][8] = {"#68405e", "#e4ad55"};
+  char commandTextColors[2][8] = {"#ffe0a4", "#25121b"};
+  for (int i = 0; i < 3; i += 1) {
+    double x = (176 - i * 12) * s;
+    double y = (-77 - i * 33) * s;
+    bool highlighted = i == hovered || (hovered == -1 && i == 0);
+    for (int step = 0; step < 4; step += 1) {
+      double bandX = x + (6 - step * 4) * s;
+      double bandY = y + (10.5 - step * 7) * s;
+      drawRect(bandX - 3 * s, bandY - 4 * s, 212 * s, 7 * s, "#160d16");
+      drawRect(bandX, bandY, 212 * s, 7 * s, commandColors[highlighted]);
+    }
+    drawRect(x - 91 * s, y, 20 * s, 20 * s, "#332033");
+    drawText(i + 1, x - 91 * s, y, 13 * s, "monospace", "#ffe0a4");
+    if (i == 0) {
+      drawText("ATTACK", x + 10 * s, y, 15 * s, "monospace", commandTextColors[highlighted], "");
+    } else if (i == 1) {
+      drawText("HEAVY ATTACK", x + 10 * s, y, 15 * s, "monospace", commandTextColors[highlighted], "");
+    } else {
+      drawText("HEAL", x + 10 * s, y, 15 * s, "monospace", commandTextColors[highlighted], "");
+    }
+  }
+}
+
 int fightEnemy(Row row[10], Player player, Player enemy, int prof) {
-  Button attackButton = Button("1) Attack", 150, 0, "", "white", 1, 0, 1, 0, 0.05, 0.1, "white");
-  Button heavyButton = Button("2) Heavy Attack", 150, 0, "", "white", 1, 0, 1, 0, 0.05, 0.1, "white");
-  Button healButton = Button("3) Heal", 150, 0, "", "white", 1, 0, 1, 0, 0.05, 0.1, "white");
-
-  Label playerHPLabel = Label("Your HP: ", 0, 0, 25, "", "white");
-  Label playerHP = Label("", 0, 0, 25, "", "white");
-  Label enemyHPLabel = Label("The Destroyer's HP: ", 0, 0, 25, "", "white");
-  Label enemyHP = Label("", 0, 0, 25, "", "white");
-  Label turnLabel = Label("Turn: ", 0, 0, 25, "", "white");
-  Label turn = Label("", 0, 0, 25, "", "white");
-
+  char keys[3][7] = {"Digit1", "Digit2", "Digit3"};
+  int playerOpeningHP = player.health;
+  int enemyOpeningHP = enemy.health;
   int turnNumber = 1;
+  int exchange = 0;
+  int actionAmount = 0;
+  int retaliation = 0;
+  bool mouseWasDown = isPointerDown("Left");
+  bool keyWasDown = isKeyDown("Digit1") || isKeyDown("Digit2") || isKeyDown("Digit3");
 
   while (player.health > 0 && enemy.health > 0) {
-    // Check for clicks from the previous frame.
-    bool playerActed = true;
-
-    if (attackButton.isClicked()) {
-      enemy.health -= basicAttack(prof) + player.strength;
-    } else if (heavyButton.isClicked()) {
-      enemy.health -= heavyAttack(prof) + player.strength;
-    } else if (healButton.isClicked()) {
-      player.health += healPlayer(prof) + player.magic;
-    } else {
-      playerActed = false;
+    double s = getScreenWidth() / 640.0;
+    if (getScreenHeight() / 360.0 < s) {
+      s = getScreenHeight() / 360.0;
     }
 
-    if (playerActed) {
+    bool mouseDown = isPointerDown("Left");
+    bool keyDown = false;
+    int action = -1;
+    int hovered = -1;
+    double mouseX = getPointerX();
+    double mouseY = getPointerY();
+    for (int i = 0; i < 3; i += 1) {
+      double x = (176 - i * 12) * s;
+      double y = (-77 - i * 33) * s;
+      if (mouseX >= x - 112 * s && mouseX <= x + 112 * s &&
+          mouseY >= y - 14 * s && mouseY <= y + 14 * s) {
+        hovered = i;
+        if (mouseDown && !mouseWasDown) {
+          action = i;
+        }
+      }
+      if (isKeyDown(keys[i])) {
+        keyDown = true;
+        if (!keyWasDown && action == -1) {
+          action = i;
+        }
+      }
+    }
+    mouseWasDown = mouseDown;
+    keyWasDown = keyDown;
+
+    if (action != -1) {
+      retaliation = 0;
+      if (action == 2) {
+        int healing = healPlayer(prof) + player.magic;
+        player.health += healing;
+        exchange = 1;
+        actionAmount = healing;
+      } else {
+        int damage = player.strength;
+        if (action == 0) {
+          damage += basicAttack(prof);
+        } else {
+          damage += heavyAttack(prof);
+        }
+        enemy.health -= damage;
+        exchange = 2;
+        actionAmount = damage;
+      }
       if (enemy.health > 0) {
-        player.health -= rand() % 3 + 3;
+        retaliation = rand() % 3 + 3;
+        player.health -= retaliation;
       }
       turnNumber += 1;
     }
 
-    playerHP.setText(player.health);
-    enemyHP.setText(enemy.health);
-    turn.setText(turnNumber);
-
-    // Re-add the same objects to build the next frame.
-    row[0].add(playerHPLabel);
-    row[0].add(playerHP);
-    row[1].add(enemyHPLabel);
-    row[1].add(enemyHP);
-    row[2].add(turnLabel);
-    row[2].add(turn);
-    row[4].add(attackButton);
-    row[5].add(heavyButton);
-    row[6].add(healButton);
-
-    root.add(row[0]);
-    root.add(row[1]);
-    root.add(row[2]);
-    root.add(row[4]);
-    root.add(row[5]);
-    root.add(row[6]);
-    drawRect(0, 0, getScreenWidth(), getScreenHeight(), "#25121b");
-    swapBuffers(0);
-    root.render();
+    drawFightArena(s);
+    drawFightStatus(s, turnNumber, player.health, enemy.health, playerOpeningHP, enemyOpeningHP);
+    drawBattleLog(s, exchange, actionAmount, retaliation);
+    drawFightCommands(s, hovered);
+    swapBuffers();
   }
-  
+
   Label resultLabel = Label("Enemy Felled!", 0, 0, 50, "cursive", "gold");
   Button resultButton = Button("Click to level up!", 300, 0, "#3d253b");
   resultButton.hoverShade = 0.2;
@@ -845,6 +964,7 @@ int fightEnemy(Row row[10], Player player, Player enemy, int prof) {
   root.render(0);
   return player.health;
 }
+
 int basicAttackMin(double prof) {
   int output = 0;
   if (prof == 1) {
