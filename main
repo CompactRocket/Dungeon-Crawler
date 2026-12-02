@@ -156,6 +156,7 @@ struct Player {
   int strength;
   int statpoints;
   int magic;
+  int facing;
 };
 struct Map {
   int numberOfRooms;
@@ -168,7 +169,7 @@ struct Map {
 };
 
 int main() {
-  startScreen();
+  // startScreen();
   
   Map map = {3, 15, 15, 40, 0, 0, 0};
   int room1[map.rows][map.cols] = {
@@ -225,8 +226,8 @@ int main() {
   int room[map.numberOfRooms][15][15] = {room1, room2, room3};
   
   Row row[10];
-  Player player = {1, 1, 15, 0, 1, 10, 0, 0, 0};
-  Player enemy = {13, 13, 30, 0, 1, 10, 0, 0, 0};
+  Player player = {1, 1, 15, 0, 1, 10, 0, 0, 0, 0};
+  Player enemy = {13, 13, 30, 0, 1, 10, 0, 0, 0, 0};
   
   bool keyHeld = false;
   bool exploring = true;
@@ -241,12 +242,16 @@ int main() {
     if (keyDown && !keyHeld) {
       if (isKeyDown("ArrowRight")) {
         map.newCol += 1;
+        player.facing = 0;
       } else if (isKeyDown("ArrowLeft")) {
         map.newCol -= 1;
+        player.facing = 1;
       } else if (isKeyDown("ArrowUp")) {
         map.newRow -= 1;
+        player.facing = 2;
       } else if (isKeyDown("ArrowDown")) {
         map.newRow += 1;
+        player.facing = 3;
       }
       
       int tile = -1;
@@ -356,7 +361,16 @@ void drawPlayer(Player player, int rows, int cols, double tileSize) {
   double playerX = startX + player.playerCol * tileSize;
   double playerY = startY - player.playerRow * tileSize;
 
-  drawOval(playerX, playerY, tileSize * 0.6, tileSize * 0.6, "royalblue", "black");
+  double spriteSize = tileSize * 0.85;
+  if (player.facing == 1) {
+    drawImage("https://www.iwanttomakean.app/media/jhfisher/playerWest.png", playerX, playerY, spriteSize, spriteSize);
+  } else if (player.facing == 2) {
+    drawImage("https://www.iwanttomakean.app/media/jhfisher/playerNorth.png", playerX, playerY, spriteSize, spriteSize);
+  } else if (player.facing == 3) {
+    drawImage("https://www.iwanttomakean.app/media/jhfisher/playerSouth.png", playerX, playerY, spriteSize, spriteSize);
+  } else {
+    drawImage("https://www.iwanttomakean.app/media/jhfisher/playerEast.png", playerX, playerY, spriteSize, spriteSize);
+  }
 }
 
 void drawXpBar(Player player) {
@@ -478,57 +492,6 @@ Player chooseStat(Row row[10], Player player) {
   return player;
 }
 
-// Player moveEnemy(Player enemy, Player player, int room[][15]) {
-//   //Pathfinding using breadth-first search (BFS)
-//   int distance[15][15];
-
-//   for (int row = 0; row < 15; row += 1) {
-//     for (int col = 0; col < 15; col += 1) {
-//       distance[row][col] = -1; //means hasnt checked this tile yet
-//     }
-//   }
-//   distance[player.playerRow][player.playerCol] = 0;
-
-//   int rowOffset[4] = {-1, 1, 0, 0};
-//   int colOffset[4] = {0, 0, -1, 1}; //cordinate modifers to check neighbors
-
-//   bool foundEnemy = enemy.playerRow == player.playerRow && enemy.playerCol == player.playerCol;
-//   bool reachedNewTile = true;
-//   int steps = 0;
-
-//   while (!foundEnemy && reachedNewTile) {
-//     reachedNewTile = false;
-
-//     for (int row = 0; row < 15 && !foundEnemy; row += 1) {
-//       for (int col = 0; col < 15 && !foundEnemy; col += 1) {
-//         if (distance[row][col] == steps) {
-//           for (int direction = 0; direction < 4 && !foundEnemy; direction += 1) {
-//             int nextRow = row + rowOffset[direction];
-//             int nextCol = col + colOffset[direction];
-
-//             if (nextRow >= 0 && nextRow < 15 && nextCol >= 0 && nextCol < 15) {
-//               int tile = room[nextRow][nextCol];
-
-//               if (distance[nextRow][nextCol] == -1 &&
-//                   (tile == 0 || tile == 9 || tile == 10)) {
-//                 distance[nextRow][nextCol] = steps + 1;
-//                 reachedNewTile = true;
-
-//                 if (nextRow == enemy.playerRow && nextCol == enemy.playerCol) {
-//                   enemy.playerRow = row;
-//                   enemy.playerCol = col;
-//                   foundEnemy = true;
-//                 }
-//               }
-//             }
-//           }
-//         }
-//       }
-//     }
-//     steps += 1;
-//   }
-//   return enemy;
-// }
 Player moveEnemy(Player enemy, Player player, int room[][15]) {
   // Check each reachable tile once, starting from the player.
   bool visited[15][15];
@@ -577,28 +540,6 @@ Player moveEnemy(Player enemy, Player player, int room[][15]) {
   }
   return enemy;
 }
-// Map changeRoom(Row row[10], Map map, int room[][15][15]) {
-//   int tile = room[map.currentRoom][map.newRow][map.newCol];
-
-//   if (tile == 9 && map.currentRoom < map.numberOfRooms - 1) {
-//     map.currentRoom += 1;
-//     int i = 0;
-//     while (room[map.currentRoom][i][0] != 10) {
-//       i += 1;
-//     }
-//     map.newRow = i;
-//     map.newCol = 1;
-//   } else if (tile == 10 && map.currentRoom > 0) {
-//     map.currentRoom -= 1;
-//     int i = 0;
-//     while (room[map.currentRoom][i][9] != 9) {
-//       i += 1;
-//     }
-//     map.newRow = i;
-//     map.newCol = 8;
-//   }
-//   return map;
-// }
 Map changeRoom(Row row[10], Map map, int room[][15][15]) {
   int tile = room[map.currentRoom][map.newRow][map.newCol];
   int lastCol = map.cols - 1;
@@ -628,16 +569,16 @@ Map changeRoom(Row row[10], Map map, int room[][15][15]) {
 }
 
 int fightEnemy(Row row[10], Player player, Player enemy, int prof) {
-  Button attackButton = Button("1) Attack", 150);
-  Button heavyButton = Button("2) Heavy Attack", 150);
-  Button healButton = Button("3) Heal", 150);
+  Button attackButton = Button("1) Attack", 150, 0, "", "white", 1, 0, 1, 0, 0.05, 0.1, "white");
+  Button heavyButton = Button("2) Heavy Attack", 150, 0, "", "white", 1, 0, 1, 0, 0.05, 0.1, "white");
+  Button healButton = Button("3) Heal", 150, 0, "", "white", 1, 0, 1, 0, 0.05, 0.1, "white");
 
-  Label playerHPLabel = Label("Your HP: ", 0, 0, 25);
-  Label playerHP = Label("", 0, 0, 25);
-  Label enemyHPLabel = Label("The Destroyer's HP: ", 0, 0, 25);
-  Label enemyHP = Label("", 0, 0, 25);
-  Label turnLabel = Label("Turn: ", 0, 0, 25);
-  Label turn = Label("", 0, 0, 25);
+  Label playerHPLabel = Label("Your HP: ", 0, 0, 25, "", "white");
+  Label playerHP = Label("", 0, 0, 25, "", "white");
+  Label enemyHPLabel = Label("The Destroyer's HP: ", 0, 0, 25, "", "white");
+  Label enemyHP = Label("", 0, 0, 25, "", "white");
+  Label turnLabel = Label("Turn: ", 0, 0, 25, "", "white");
+  Label turn = Label("", 0, 0, 25, "", "white");
 
   int turnNumber = 1;
 
