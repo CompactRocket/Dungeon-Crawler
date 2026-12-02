@@ -145,6 +145,190 @@ bool gameStarted = false;
     swapBuffers();
   }
 }
+void drawStoryTower(double x, double base, double p, int towerHeight) {
+  double top = base + towerHeight * p;
+
+  // Stone tower and shaded side.
+  drawRect(x, (base + top) / 2, 12 * p, towerHeight * p, "#303047", "");
+  drawRect(x + 4 * p, (base + top) / 2, 4 * p, towerHeight * p, "#1b1b2e", "");
+  drawRect(x - 5 * p, (base + top) / 2, 2 * p, towerHeight * p, "#44445b", "");
+
+  // Battlements.
+  drawRect(x, top, 16 * p, 2 * p, "#45445b", "");
+  for (int i = -1; i <= 1; i += 1) {
+    drawRect(x + i * 6 * p, top + 2 * p, 4 * p, 3 * p, "#45445b", "");
+    drawRect(x + i * 6 * p, top + 3 * p, 4 * p, p, "#626176", "");
+  }
+
+  // Staggered stone bricks.
+  for (int row = 2; row < towerHeight - 3; row += 3) {
+    double offset = 2 * p;
+
+if (row % 2 == 0) {
+  offset = -2 * p;
+}
+    drawRect(x + offset, base + row * p, 4 * p, p, "#3b3b52", "");
+    drawRect(x - offset, base + (row + 1) * p, 3 * p, p, "#252539", "");
+  }
+
+  // Glowing narrow medieval window.
+  double windowY = top - 7 * p;
+  drawRect(x, windowY, 4 * p, 7 * p, "#151322", "");
+  drawRect(x, windowY + 4 * p, 2 * p, p, "#151322", "");
+  drawRect(x, windowY, 2 * p, 5 * p, "#b86a35", "");
+  drawRect(x, windowY + p, 2 * p, 2 * p, "#e9b65c", "");
+
+  // Tattered banner above the tower.
+  drawRect(x, top + 7 * p, p, 8 * p, "#8c735b", "");
+  drawRect(x + 3 * p, top + 9 * p, 6 * p, 3 * p, "#82384c", "");
+  drawRect(x + 2 * p, top + 7 * p, 4 * p, p, "#64293b", "");
+  drawRect(x + 5 * p, top + 8 * p, 2 * p, p, "#a14b55", "");
+}
+
+void drawMedievalBackground() {
+  double w = getScreenWidth();
+  double h = getScreenHeight();
+  double p = h / 68;
+  if (w / 90 < p) {
+    p = w / 90;
+  }
+
+  // Moonlit sky in broad pixel-art color bands.
+  drawRect(0, 0, w, h, "#161426", "");
+  for (int i = 0; i < 5; i += 1) {
+    drawRect(0, -h / 2 + (i + 0.5) * h / 10, w, h / 10,
+             "#32233e", "");
+  }
+  drawRect(0, -h * 0.10, w, h * 0.20, "#292139", "");
+  drawRect(0, h * 0.05, w, h * 0.10, "#211b30", "");
+
+  // Fixed stars: no random calls, so combat randomness stays unchanged.
+  for (int i = 0; i < 36; i += 1) {
+    double x = -w / 2 + ((i * 37 + 11) % 101) * w / 101;
+    double y = h * 0.12 + ((i * 19 + 7) % 37) * h / 100;
+    drawRect(x, y, p, p, "#b2a5a5", "");
+    if (i % 9 == 0) {
+      drawRect(x, y, 3 * p, p, "#e5d4ac", "");
+      drawRect(x, y, p, 3 * p, "#e5d4ac", "");
+    }
+  }
+  drawMoon(-w * 0.37, h * 0.32, p);
+  drawCloud(w * 0.23, h * 0.35, p);
+  drawCloud(-w * 0.08, h * 0.23, p * 0.8);
+
+  // Distant stepped hills.
+  for (int col = 0; col < 48; col += 1) {
+    int ridge = col % 16;
+    if (ridge > 8) {
+      ridge = 16 - ridge;
+    }
+    double hillHeight = h * 0.08 + ridge * p;
+    double x = -w / 2 + (col + 0.5) * w / 48;
+    drawRect(x, -h / 2 + hillHeight / 2 + h * 0.22,
+             w / 48 + 1, hillHeight + h * 0.44, "#27243a", "");
+  }
+
+  // The castle of Ashenhold.
+  double base = -h * 0.33;
+  double wallHeight = 15 * p;
+  double leftTower = -w * 0.37;
+  double rightTower = w * 0.37;
+  drawRect(0, base + wallHeight / 2, w * 0.74, wallHeight, "#26263b", "");
+  for (double x = leftTower; x <= rightTower; x += 5 * p) {
+    drawRect(x, base + wallHeight, 3 * p, 4 * p, "#39394e", "");
+  }
+  drawStoryTower(0, base, p, 31);
+  drawStoryTower(leftTower, base, p, 23);
+  drawStoryTower(rightTower, base, p, 26);
+
+  // Front gate and pixel-stone bridge.
+  drawRect(0, base + 4 * p, 10 * p, 8 * p, "#151321", "");
+  drawRect(0, base + 8 * p, 6 * p, 2 * p, "#151321", "");
+  for (int i = -2; i <= 2; i += 1) {
+    drawRect(i * 2 * p, base + 3 * p, p, 6 * p, "#66505a", "");
+  }
+  drawRect(0, -h * 0.41, w, h * 0.18, "#1a1727", "");
+  drawRect(0, -h * 0.36, 16 * p, 9 * p, "#3c3648", "");
+  drawRect(0, -h * 0.45, 22 * p, 9 * p, "#3c3648", "");
+  for (int row = 0; row < 4; row += 1) {
+    for (int col = -3; col <= 3; col += 1) {
+      drawRect(col * 3 * p + (row % 2) * p,
+               -h / 2 + (row * 3 + 1) * p, 2 * p, p, "#51495a", "");
+    }
+  }
+
+  // Burning torches on each side of the castle entrance.
+  for (int side = -1; side <= 1; side += 2) {
+    double x = side * w * 0.43;
+    double y = -h * 0.37;
+    drawRect(x, y - 4 * p, 2 * p, 9 * p, "#5a3d34", "");
+    drawRect(x, y, 5 * p, 2 * p, "#754639", "");
+    // Original pixel-fire sprite from the title screen.
+    drawFire(x, y + p, p * 0.65);
+  }
+}
+
+void storyScreen() {
+  bool continueGame = false;
+  bool mouseWasDown = true;
+
+  while (!continueGame) {
+    double width = getScreenWidth();
+    double height = getScreenHeight();
+
+    // Keep the story panel inside the screen.
+    double scale = width / 600;
+    if (height / 440 < scale) {
+      scale = height / 440;
+    }
+    if (scale > 1) {
+      scale = 1;
+    }
+
+    // Pixel-art medieval castle and a translucent story panel.
+    drawMedievalBackground();
+    drawRect(0, 0, 560 * scale, 400 * scale, "#25121b", "", 1, 0, 0.78);
+    drawRect(0, 0, 560 * scale, 400 * scale, "", "gold", 3);
+    drawRect(0, 0, 540 * scale, 380 * scale, "", "#79583c", 2);
+
+    drawText("The Fall of Ashenhold", 0, 155 * scale, 32 * scale,
+             "cursive", "gold", "");
+
+    drawText("Long ago, the kingdom of Ashenhold prospered.", 0, 100 * scale, 19 * scale, "serif", "white", "");
+    drawText("But beneath its castle, an ancient evil awoke.", 0, 75 * scale, 19 * scale, "serif", "white", "");
+    drawText("Known as the Destroyer, it plunged the land", 0, 50 * scale, 19 * scale, "serif", "white", "");
+    drawText("into darkness and drove its people from their homes.", 0, 25 * scale, 19 * scale, "serif", "white", "");
+
+    drawText("You are a lone knight, sworn to save the kingdom.", 0, -15 * scale, 19 * scale, "serif", "white", "");
+    drawText("Venture into the forgotten dungeon, collect gold,", 0, -40 * scale, 19 * scale, "serif", "white", "");
+    drawText("grow stronger, and defeat the Destroyer.", 0, -65 * scale, 19 * scale, "serif", "white", "");
+
+    drawText("The fate of Ashenhold rests in your hands.", 0, -105 * scale, 20 * scale, "serif", "gold", "");
+
+    // Enter Dungeon button.
+    double mouseX = getPointerX();
+    double mouseY = getPointerY();
+    bool hovering = mouseX >= -115 * scale && mouseX <= 115 * scale &&
+                    mouseY >= -175 * scale && mouseY <= -125 * scale;
+
+    if (hovering) {
+      drawRect(0, -150 * scale, 230 * scale, 50 * scale, "#68405e", "gold", 3);
+    } else {
+      drawRect(0, -150 * scale, 230 * scale, 50 * scale, "#3d253b", "gold", 3);
+    }
+
+    drawText("ENTER DUNGEON", 0, -150 * scale, 23 * scale, "cursive", "white", "");
+
+    // Require a new click so the Start click cannot skip this screen.
+    bool mouseDown = isPointerDown("Left");
+    if (hovering && mouseDown && !mouseWasDown) {
+      continueGame = true;
+    }
+    mouseWasDown = mouseDown;
+
+    swapBuffers();
+  }
+}
 
 struct Player {
   int playerRow;
@@ -170,6 +354,7 @@ struct Map {
 
 int main() {
   // startScreen();
+storyScreen();
   
   Map map = {3, 15, 15, 40, 0, 0, 0};
   int room1[map.rows][map.cols] = {
