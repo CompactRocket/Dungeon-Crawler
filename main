@@ -119,6 +119,7 @@ int main() {
         player.facing = 3;
       }
       
+      //can move to tile?
       int tile = -1;
       bool inBounds = map.newRow >= 0 && map.newRow < map.rows &&
                       map.newCol >= 0 && map.newCol < map.cols;
@@ -133,7 +134,8 @@ int main() {
           if (player.statpoints > 0) {
             player = chooseStat(row, player);
           }
-          room[map.currentRoom][map.newRow][map.newCol] = 0; // remove coin
+          room[map.currentRoom][map.newRow][map.newCol] = 0; 
+          // remove coin
         }
         map = changeRoom(row, map, room);
         player.playerRow = map.newRow;
@@ -147,15 +149,18 @@ int main() {
     
     keyHeld = keyDown;
     
-    Player enemy = enemies[map.currentRoom];
+    Player enemy = enemies[map.currentRoom];  
+    //make contact = fight
     if (enemy.health > 0 && player.playerRow == enemy.playerRow && player.playerCol == enemy.playerCol) {
       player.health = fightEnemy(row, player, enemy, 1);
-      if (player.health > 0) {
+      if (player.health > 0) { 
+        // win
         enemy.health = 0;
         enemies[map.currentRoom] = enemy;
         player.statpoints += 1;
         player = chooseStat(row, player);
-      } else {
+      } else { 
+        //lose
         exploring = false;
       }
     }
@@ -996,7 +1001,7 @@ int basicAttackMin(double prof) {
   return output;
 }
 int basicAttackMax(double prof) {
-  return 6;
+  return 5;
 }
 int basicAttack(double prof) {
   int minimum = basicAttackMin(prof);
