@@ -509,24 +509,32 @@ void drawGrid(int rows, int cols, double tileSize, int dungeon[][15]) {
       double y = startY - row * tileSize;
 
       if (dungeon[row][col] == 1) {
+        // bottom wall
         drawImage("https://www.iwanttomakean.app/media/jhfisher/Dungeon_Tileset_BottomWall.png", x, y, tileSize, tileSize);
       } else if (dungeon[row][col] == 2) {
+        // top wall
         drawImage("https://www.iwanttomakean.app/media/jhfisher/Dungeon_Tileset_TopWall.png", x, y, tileSize, tileSize);
       } else if (dungeon[row][col] == 3) {
+        // side wall left
         drawImage("https://www.iwanttomakean.app/media/jhfisher/Dungeon_Tileset.png", x + tileSize / 4, y, tileSize / 2, tileSize);
       } else if (dungeon[row][col] == 4) {
+        // side wall right
         drawImage("https://www.iwanttomakean.app/media/jhfisher/Dungeon_Tileset.png", x - tileSize / 4, y, tileSize / 2, tileSize);
       } else if (dungeon[row][col] == 5) {
+        //pit
         drawRect(x, y, tileSize, tileSize, "black", "", 2, 0, 0.25);
       } else if (dungeon[row][col] == 6) {
         // coin: floor tile with a gold coin on top
         drawRect(x, y, tileSize, tileSize, "#3d253b", "#362030", 2);
         drawImage("https://www.iwanttomakean.app/media/jhfisher/coin.png", x, y, tileSize * 0.6, tileSize * 0.6);
       } else if (dungeon[row][col] == 9) {
+        // exit
         drawImage("https://www.iwanttomakean.app/media/jhfisher/Dungeon_Tileset_Door.png", x - tileSize / 4.25, y, tileSize / 1.75, tileSize);
       } else if (dungeon[row][col] == 10) {
+        //entrance
         drawImage("https://www.iwanttomakean.app/media/jhfisher/Dungeon_Tileset_Door.png", x + tileSize / 4.25, y, tileSize / 1.75, tileSize);
       } else {
+        //floor
         drawRect(x, y, tileSize, tileSize, "#3d253b", "#362030", 2);
       }
     }
@@ -539,6 +547,7 @@ void drawMap(Player player, Player enemy, Map map, int room[][15][15]) {
   drawImage("https://www.iwanttomakean.app/media/jhfisher/fog_mirElq2.png", 0, 0, getScreenWidth(), getScreenHeight(), 0.3, 180);
   drawGrid(map.rows, map.cols, map.tileSize, room[map.currentRoom]);
   
+  //room title
   double top = getScreenHeight() / 2;
   if (map.currentRoom == 0) {
     drawText("The Gatehouse", 0, top - 18, 23, "cursive", "gold");
@@ -566,6 +575,7 @@ void summonEnemy(Player enemy, int rows, int cols, double tileSize) {
   double enemyX = startX + enemy.playerCol * tileSize;
   double enemyY = startY - enemy.playerRow * tileSize;
   
+  //dir sprite
   double spriteSize = tileSize * 0.85;
   if (enemy.facing == 3) {
     drawImage("https://www.iwanttomakean.app/media/jhfisher/demonWest.png", enemyX, enemyY, spriteSize / 1.2, spriteSize);
@@ -584,6 +594,7 @@ void drawPlayer(Player player, int rows, int cols, double tileSize) {
   double playerX = startX + player.playerCol * tileSize;
   double playerY = startY - player.playerRow * tileSize;
 
+  //dir sprite
   double spriteSize = tileSize * 0.85;
   if (player.facing == 1) {
     drawImage("https://www.iwanttomakean.app/media/jhfisher/playerWest.png", playerX, playerY, spriteSize * 1.1, spriteSize);
@@ -671,6 +682,7 @@ Player chooseStat(Row row[10], Player player) {
   Label magicLabel = Label("MAGIC:", 0, 0, 20, "monospace", "white");
   Label magic = Label("", 0, 0, 20, "monospace", "white");
 
+  //button interact
   while (player.statpoints > 0) {
     if (healthButton.isClicked()) {
       player.health += 5;
@@ -718,6 +730,7 @@ Player chooseStat(Row row[10], Player player) {
 
 Player moveEnemy(Player enemy, Player player, int room[][15]) {
   // Check each reachable tile once, starting from the player.
+  // Uses Bredth-First Search
   bool visited[15][15];
   for (int row = 0; row < 15; row += 1) {
     for (int col = 0; col < 15; col += 1) {
@@ -769,6 +782,7 @@ Map changeRoom(Row row[10], Map map, int room[][15][15]) {
   int tile = room[map.currentRoom][map.newRow][map.newCol];
   int lastCol = map.cols - 1;
 
+  // if exit then next room
   if (tile == 9 && map.currentRoom < map.numberOfRooms - 1) {
     int i = 0;
     while (i < map.rows && room[map.currentRoom + 1][i][0] != 10) {
@@ -779,6 +793,7 @@ Map changeRoom(Row row[10], Map map, int room[][15][15]) {
       map.newRow = i;
       map.newCol = 1;
     }
+    //if entrance than last room
   } else if (tile == 10 && map.currentRoom > 0) {
     int i = 0;
     while (i < map.rows && room[map.currentRoom - 1][i][lastCol] != 9) {
@@ -900,6 +915,7 @@ int fightEnemy(Row row[10], Player player, Player enemy, int prof) {
 
   while (player.health > 0 && enemy.health > 0) {
     double s = getScreenWidth() / 640.0;
+    
     if (getScreenHeight() / 360.0 < s) {
       s = getScreenHeight() / 360.0;
     }
@@ -910,18 +926,23 @@ int fightEnemy(Row row[10], Player player, Player enemy, int prof) {
     int hovered = -1;
     double mouseX = getPointerX();
     double mouseY = getPointerY();
+    
     for (int i = 0; i < 3; i += 1) {
       double x = (176 - i * 12) * s;
       double y = (-77 - i * 33) * s;
+      
       if (mouseX >= x - 112 * s && mouseX <= x + 112 * s &&
           mouseY >= y - 14 * s && mouseY <= y + 14 * s) {
         hovered = i;
+        
         if (mouseDown && !mouseWasDown) {
           action = i;
         }
       }
+      
       if (isKeyDown(keys[i])) {
         keyDown = true;
+        
         if (!keyWasDown && action == -1) {
           action = i;
         }
@@ -932,13 +953,15 @@ int fightEnemy(Row row[10], Player player, Player enemy, int prof) {
 
     if (action != -1) {
       retaliation = 0;
+      
       if (action == 2) {
+        //healing
         int healing = healPlayer(prof) + player.magic;
         player.health += healing;
         exchange = 1;
         actionAmount = healing;
       } else {
-        int damage = player.strength;
+        int damage = player.strength; //stat increase modifier
         if (action == 0) {
           damage += basicAttack(prof);
         } else {
@@ -948,13 +971,16 @@ int fightEnemy(Row row[10], Player player, Player enemy, int prof) {
         exchange = 2;
         actionAmount = damage;
       }
+      
       if (enemy.health > 0) {
         retaliation = rand() % 3 + 3;
         player.health -= retaliation;
       }
+      
       turnNumber += 1;
     }
 
+    //gui
     drawFightArena(s);
     drawFightStatus(s, turnNumber, player.health, enemy.health, playerOpeningHP, enemyOpeningHP);
     drawBattleLog(s, exchange, actionAmount, retaliation);
