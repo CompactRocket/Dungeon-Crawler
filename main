@@ -3,6 +3,7 @@
 #include <cstdlib>
 using namespace std;
 
+//project can be found on github
 struct Player {
   int playerRow;
   int playerCol;
