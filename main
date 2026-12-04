@@ -659,12 +659,12 @@ Player chooseStat(Row row[10], Player player) {
   Label title = Label("LEVEL UP!", 0, 0, 36, "monospace", "gold");
   Label pointsLabel = Label("POINTS LEFT:", 0, 0, 18, "monospace", "gold");
   Label points = Label("", 0, 0, 18, "monospace", "gold");
-  Label healthLabel = Label("HEALTH:", 0, 0, 20, "monospace");
-  Label health = Label("", 0, 0, 20, "monospace");
-  Label strengthLabel = Label("STRENGTH:", 0, 0, 20, "monospace");
-  Label strength = Label("", 0, 0, 20, "monospace");
-  Label magicLabel = Label("MAGIC:", 0, 0, 20, "monospace");
-  Label magic = Label("", 0, 0, 20, "monospace");
+  Label healthLabel = Label("HEALTH:", 0, 0, 20, "monospace", "white");
+  Label health = Label("", 0, 0, 20, "monospace", "white");
+  Label strengthLabel = Label("STRENGTH:", 0, 0, 20, "monospace", "white");
+  Label strength = Label("", 0, 0, 20, "monospace", "white");
+  Label magicLabel = Label("MAGIC:", 0, 0, 20, "monospace", "white");
+  Label magic = Label("", 0, 0, 20, "monospace", "white");
 
   while (player.statpoints > 0) {
     if (healthButton.isClicked()) {
