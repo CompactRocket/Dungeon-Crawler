@@ -3,6 +3,171 @@
 #include <cstdlib>
 using namespace std;
 
+struct Player {
+  int playerRow;
+  int playerCol;
+  int health;
+  int xp;
+  int level;
+  int xpToNext;
+  int strength;
+  int statpoints;
+  int magic;
+  int facing;
+};
+struct Map {
+  int numberOfRooms;
+  int rows;
+  int cols;
+  double tileSize;
+  int newRow;
+  int newCol;
+  int currentRoom;
+};
+
+int main() {
+  startScreen();
+  storyScreen();
+  
+  Map map = {3, 15, 15, 40, 0, 0, 0};
+  int room1[map.rows][map.cols] = {
+    // Gatehouse
+    {3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4},
+    {3, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 6, 4},
+    {3, 0, 0, 0, 0, 0, 2, 0, 0, 2, 2, 2, 0, 0, 4},
+    {3, 0, 0, 6, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 5, 5, 5, 5, 0, 2, 0, 5, 0, 0, 4},
+    {3, 0, 0, 0, 5, 5, 5, 5, 0, 0, 0, 5, 0, 0, 4},
+    {3, 0, 0, 0, 5, 5, 5, 5, 0, 0, 0, 5, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9},
+    {3, 0, 2, 0, 5, 5, 5, 5, 0, 0, 0, 5, 0, 0, 4},
+    {3, 0, 2, 0, 5, 5, 5, 5, 0, 0, 0, 5, 0, 0, 4},
+    {3, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4}
+  };
+  int room2[map.rows][map.cols] = {
+    // Flooded Crypt
+    {3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4},
+    {3, 0, 0, 0, 0, 0, 6, 0, 0, 2, 0, 0, 0, 6, 4},
+    {3, 0, 0, 5, 5, 5, 5, 0, 0, 2, 0, 0, 0, 0, 4},
+    {3, 0, 0, 5, 5, 5, 5, 0, 0, 0, 0, 5, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 5, 0, 0, 4},
+    {3, 0, 2, 2, 2, 2, 2, 0, 0, 5, 0, 5, 0, 0, 4},
+    {3, 0, 2, 0, 0, 0, 2, 0, 0, 5, 0, 0, 0, 0, 4},
+    {10, 0, 0, 0, 6, 0, 0, 0, 0, 5, 0, 2, 2, 0, 4},
+    {3, 0, 2, 0, 0, 0, 2, 0, 0, 5, 0, 0, 0, 0, 4},
+    {3, 0, 2, 2, 2, 2, 2, 0, 0, 5, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 9},
+    {3, 0, 0, 5, 5, 5, 5, 0, 0, 5, 0, 0, 0, 0, 4},
+    {3, 0, 0, 5, 5, 5, 5, 0, 0, 0, 0, 5, 0, 0, 4},
+    {3, 0, 6, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 4},
+    {3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4}
+  };
+  int room3[map.rows][map.cols] = {
+    // Destroyer's Keep
+    {3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4},
+    {3, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 6, 0, 0, 0, 0, 2, 0, 0, 0, 0, 6, 0, 4},
+    {3, 0, 0, 5, 5, 0, 0, 2, 0, 0, 5, 5, 0, 0, 4},
+    {3, 0, 0, 5, 5, 0, 0, 0, 0, 0, 5, 5, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 5, 5, 0, 0, 0, 0, 0, 5, 5, 0, 0, 4},
+    {3, 0, 0, 5, 5, 0, 0, 2, 0, 0, 5, 5, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 5, 5, 0, 0, 2, 0, 0, 5, 5, 0, 0, 4},
+    {10, 0, 0, 5, 5, 0, 0, 0, 0, 0, 5, 5, 0, 0, 4},
+    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
+    {3, 0, 0, 0, 2, 2, 2, 0, 2, 2, 2, 0, 0, 0, 4},
+    {3, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 4},
+    {3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4}
+  };
+  int room[map.numberOfRooms][15][15] = {room1, room2, room3};
+  
+  Row row[10];
+  Player player = {1, 1, 15, 0, 1, 10, 0, 0, 0, 0};
+  Player enemies[3] = {
+    {11, 11, 25, 0, 1, 10, 0, 0, 0, 0}, // Gatehouse guard
+    {8, 10, 36, 0, 1, 10, 0, 0, 0, 0}, // Crypt warden
+    {5, 8, 64, 0, 1, 10, 0, 0, 0, 0}  // The Destroyer
+  };
+  
+  bool keyHeld = false;
+  bool exploring = true;
+  
+  while (exploring) {
+    map.newRow = player.playerRow;
+    map.newCol = player.playerCol;
+  
+    bool keyDown = isKeyDown("ArrowRight") || isKeyDown("ArrowLeft") || isKeyDown("ArrowUp") || isKeyDown("ArrowDown");
+    
+    // Move only when a new keypress happens
+    if (keyDown && !keyHeld) {
+      if (isKeyDown("ArrowRight")) {
+        map.newCol += 1;
+        player.facing = 0;
+      } else if (isKeyDown("ArrowLeft")) {
+        map.newCol -= 1;
+        player.facing = 1;
+      } else if (isKeyDown("ArrowUp")) {
+        map.newRow -= 1;
+        player.facing = 2;
+      } else if (isKeyDown("ArrowDown")) {
+        map.newRow += 1;
+        player.facing = 3;
+      }
+      
+      int tile = -1;
+      bool inBounds = map.newRow >= 0 && map.newRow < map.rows &&
+                      map.newCol >= 0 && map.newCol < map.cols;
+      if (inBounds) {
+        tile = room[map.currentRoom][map.newRow][map.newCol];
+      }
+      bool walkable = inBounds && (tile == 0 || tile == 6 || tile == 9 || tile == 10);
+      
+      if (walkable) {
+        if (tile == 6) {
+          player = gainXp(player, 5);
+          if (player.statpoints > 0) {
+            player = chooseStat(row, player);
+          }
+          room[map.currentRoom][map.newRow][map.newCol] = 0; // remove coin
+        }
+        map = changeRoom(row, map, room);
+        player.playerRow = map.newRow;
+        player.playerCol = map.newCol;
+        Player enemy = enemies[map.currentRoom];
+        if (enemy.health > 0) {
+          enemies[map.currentRoom] = moveEnemy(enemy, player, room[map.currentRoom]);
+        }
+      }
+    }
+    
+    keyHeld = keyDown;
+    
+    Player enemy = enemies[map.currentRoom];
+    if (enemy.health > 0 && player.playerRow == enemy.playerRow && player.playerCol == enemy.playerCol) {
+      player.health = fightEnemy(row, player, enemy, 1);
+      if (player.health > 0) {
+        enemy.health = 0;
+        enemies[map.currentRoom] = enemy;
+        player.statpoints += 1;
+        player = chooseStat(row, player);
+      } else {
+        exploring = false;
+      }
+    }
+    
+    if (exploring) {
+      drawMap(player, enemy, map, room);
+      swapBuffers();
+    }
+  }
+  return 0;
+}
+
 void drawCloud(double x, double y, double pixelSize) {
   int cloud[7][15] = {
     {0,0,0,0,0,1,1,1,1,0,0,0,0,0,0},
@@ -329,168 +494,6 @@ void storyScreen() {
   }
 }
 
-struct Player {
-  int playerRow;
-  int playerCol;
-  int health;
-  int xp;
-  int level;
-  int xpToNext;
-  int strength;
-  int statpoints;
-  int magic;
-  int facing;
-};
-struct Map {
-  int numberOfRooms;
-  int rows;
-  int cols;
-  double tileSize;
-  int newRow;
-  int newCol;
-  int currentRoom;
-};
-
-int main() {
-  // startScreen();
-  // storyScreen();
-  
-  Map map = {3, 15, 15, 40, 0, 0, 0};
-  int room1[map.rows][map.cols] = {
-    {3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 6, 6, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 5, 5, 5, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 5, 5, 5, 5, 5, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 5, 5, 5, 5, 5, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 5, 5, 5, 5, 5, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 5, 5, 5, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4}
-  };
-  int room2[map.rows][map.cols] = {
-    {3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 5, 5},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 4},
-    {3, 0, 4, 5, 5, 5, 5, 5, 3, 0, 0, 0, 0, 0, 4},
-    {3, 0, 4, 5, 5, 5, 5, 5, 3, 0, 0, 0, 0, 0, 4},
-    {3, 0, 4, 5, 5, 5, 5, 5, 3, 0, 0, 0, 0, 0, 4},
-    {3, 0, 4, 5, 5, 5, 5, 5, 3, 0, 0, 0, 0, 0, 4},
-    {10, 0, 4, 5, 5, 5, 5, 5, 3, 0, 0, 0, 0, 0, 9},
-    {3, 0, 4, 5, 5, 5, 5, 5, 3, 0, 0, 0, 0, 0, 4},
-    {3, 1, 4, 5, 5, 5, 5, 5, 3, 1, 1, 1, 1, 1, 4}
-  };
-  int room3[map.rows][map.cols] = {
-    {3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4},
-    {10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 4, 5, 5, 5, 3, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 4, 5, 5, 5, 3, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 4, 5, 5, 5, 3, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 4, 5, 5, 5, 3, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 4, 5, 5, 5, 3, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 0, 4, 5, 5, 5, 3, 0, 0, 0, 0, 0, 0, 0, 4},
-    {3, 1, 4, 5, 5, 5, 3, 1, 1, 1, 1, 1, 1, 1, 4}
-  };
-  int room[map.numberOfRooms][15][15] = {room1, room2, room3};
-  
-  Row row[10];
-  Player player = {1, 1, 15, 0, 1, 10, 0, 0, 0, 0};
-  Player enemies[3] = {
-    {13, 13, 30, 0, 1, 10, 0, 0, 0, 0}, // Room 1
-    {5, 12, 30, 0, 1, 10, 0, 0, 0, 0},  // Room 2
-    {10, 11, 30, 0, 1, 10, 0, 0, 0, 0}  // Room 3
-  };
-  
-  bool keyHeld = false;
-  bool exploring = true;
-  
-  while (exploring) {
-    map.newRow = player.playerRow;
-    map.newCol = player.playerCol;
-  
-    bool keyDown = isKeyDown("ArrowRight") || isKeyDown("ArrowLeft") || isKeyDown("ArrowUp") || isKeyDown("ArrowDown");
-    
-    // Move only when a new keypress happens
-    if (keyDown && !keyHeld) {
-      if (isKeyDown("ArrowRight")) {
-        map.newCol += 1;
-        player.facing = 0;
-      } else if (isKeyDown("ArrowLeft")) {
-        map.newCol -= 1;
-        player.facing = 1;
-      } else if (isKeyDown("ArrowUp")) {
-        map.newRow -= 1;
-        player.facing = 2;
-      } else if (isKeyDown("ArrowDown")) {
-        map.newRow += 1;
-        player.facing = 3;
-      }
-      
-      int tile = -1;
-      bool inBounds = map.newRow >= 0 && map.newRow < map.rows &&
-                      map.newCol >= 0 && map.newCol < map.cols;
-      if (inBounds) {
-        tile = room[map.currentRoom][map.newRow][map.newCol];
-      }
-      bool walkable = inBounds && (tile == 0 || tile == 6 || tile == 9 || tile == 10);
-      
-      if (walkable) {
-        if (tile == 6) {
-          player = gainXp(player, 5);
-          if (player.statpoints > 0) {
-            player = chooseStat(row, player);
-          }
-          room[map.currentRoom][map.newRow][map.newCol] = 0; // remove coin
-        }
-        map = changeRoom(row, map, room);
-        player.playerRow = map.newRow;
-        player.playerCol = map.newCol;
-        Player enemy = enemies[map.currentRoom];
-        if (enemy.health > 0) {
-          enemies[map.currentRoom] = moveEnemy(enemy, player, room[map.currentRoom]);
-        }
-      }
-    }
-    
-    keyHeld = keyDown;
-    
-    Player enemy = enemies[map.currentRoom];
-    if (enemy.health > 0 && player.playerRow == enemy.playerRow && player.playerCol == enemy.playerCol) {
-      player.health = fightEnemy(row, player, enemy, 1);
-      if (player.health > 0) {
-        enemy.health = 0;
-        enemies[map.currentRoom] = enemy;
-        player.statpoints += 1;
-        player = chooseStat(row, player);
-      } else {
-        exploring = false;
-      }
-    }
-    
-    if (exploring) {
-      drawMap(player, enemy, map, room);
-      swapBuffers();
-    }
-  }
-  return 0;
-}
-
 void drawGrid(int rows, int cols, double tileSize, int dungeon[][15]) {
   double startX = -(cols - 1) * tileSize / 2;
   double startY = (rows - 1) * tileSize / 2;
@@ -509,7 +512,7 @@ void drawGrid(int rows, int cols, double tileSize, int dungeon[][15]) {
       } else if (dungeon[row][col] == 4) {
         drawImage("https://www.iwanttomakean.app/media/jhfisher/Dungeon_Tileset.png", x - tileSize / 4, y, tileSize / 2, tileSize);
       } else if (dungeon[row][col] == 5) {
-        drawRect(x, y, tileSize, tileSize, "", "", 2);
+        drawRect(x, y, tileSize, tileSize, "black", "", 2, 0, 0.25);
       } else if (dungeon[row][col] == 6) {
         // coin: floor tile with a gold coin on top
         drawRect(x, y, tileSize, tileSize, "#3d253b", "#362030", 2);
@@ -530,6 +533,20 @@ void drawMap(Player player, Player enemy, Map map, int room[][15][15]) {
   drawImage("https://www.iwanttomakean.app/media/jhfisher/fog_mirElq2.png", 0, 0, getScreenWidth(), getScreenHeight(), 0.3, 0);
   drawImage("https://www.iwanttomakean.app/media/jhfisher/fog_mirElq2.png", 0, 0, getScreenWidth(), getScreenHeight(), 0.3, 180);
   drawGrid(map.rows, map.cols, map.tileSize, room[map.currentRoom]);
+  
+  double top = getScreenHeight() / 2;
+  if (map.currentRoom == 0) {
+    drawText("The Gatehouse", 0, top - 18, 23, "cursive", "gold");
+  } else if (map.currentRoom == 1) {
+    drawText("Flooded Crypt", 0, top - 18, 23, "cursive", "gold");
+  } else {
+    drawText("Destroyer's Keep", 0, top - 18, 23, "cursive", "gold");
+  }
+  if (enemy.health <= 0) {
+    drawText("East gate open", 0, top - 44, 13, "serif", "white");
+  } else {
+    drawText("Defeat the Dungeon Demon", 0, top - 44, 13, "serif", "white");
+  }
   
   drawPlayer(player, map.rows, map.cols, map.tileSize);
   if (enemy.health > 0) {
